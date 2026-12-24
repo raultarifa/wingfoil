@@ -47,7 +47,7 @@ h1 span{display:block;font-size:.52em;line-height:1.15;color:#fff}
  <div class="seg sp" id="sps" role="group" aria-label="Spot" hidden></div>
  <div class="row" id="lwr"><div class="seg" id="lvs" role="group" aria-label="Nivel" hidden></div><div class="seg sp" id="kns" role="group" aria-label="Viento" hidden></div></div>
  <div class="row"><button id="bGira" hidden>La gira</button><button id="bBest" hidden>Best Trick</button><button id="bOla" hidden>Olas</button><button id="bTut" class="go" disabled>Cargando la playa…</button><button id="bFree" disabled>Navegar libre</button><button id="bDuo" hidden>Con amigos</button><button id="bGar">Mi rider</button><button id="bOpt">Ajustes</button></div>
- <p id="keys" hidden style="font-size:14px">Teclado: A y D giran, W baja y S sube la tabla, flechas arriba y abajo el wing, E hace pumping, espacio salta. En el aire, las flechas giran, E agarra, Q hace el Superman. Sobre el foil, R hace el Downwind 360 y T el Race Jibe.</p>
+ <p id="keys" hidden style="font-size:14px">Teclado: A y D giran, W baja y S sube la tabla, flechas arriba y abajo el wing, E hace pumping, espacio salta. En el aire, las flechas giran, E agarra, Q hace el Superman. Sobre el foil, R hace el Downwind 360 y T el Race Jibe. C cambia a primera persona.</p>
 </section>
 
 <style>
@@ -62,6 +62,7 @@ h1 span{display:block;font-size:.52em;line-height:1.15;color:#fff}
 #bar{height:6px;border-radius:3px;background:rgba(255,255,255,.22);margin-top:7px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--coral)}
 #rose{right:calc(var(--r) + 60px);top:var(--t);width:92px;height:92px}
 #bPause{right:var(--r);top:var(--t);pointer-events:auto;width:48px;height:48px;padding:0;background:rgba(4,58,72,.7);display:grid;place-items:center}
+#bCam{right:var(--r);top:calc(var(--t) + 54px);width:48px;height:42px;min-height:0;padding:0;pointer-events:auto;display:grid;place-items:center;background:rgba(4,58,72,.7);color:#fff}#bCam.on{background:var(--sand);color:var(--ink)}
 #wk{right:calc(var(--r) + 60px);width:92px;top:calc(var(--t) + 94px);text-align:center;font-size:15px;font-weight:600}
 #msg{left:50%;top:max(84px,21vh);transform:translateX(-50%);font:italic 800 clamp(20px,5.4vh,34px)/1.05 Kanit,sans-serif;text-align:center;width:min(90vw,640px);opacity:0;transition:opacity .2s}
 #msg small{display:block;font:500 clamp(14px,3.8vh,17px)/1.25 Kanit,sans-serif;margin-top:4px}
@@ -102,7 +103,7 @@ h1 span{display:block;font-size:.52em;line-height:1.15;color:#fff}
  <div id="alt"><span id="altN">foil</span><i></i></div>
  <div id="lvl" hidden><i></i></div>
  <div id="wing"><span style="top:-24px">wing</span><i></i></div>
- <div id="bRace" hidden><button data-c="race">Carrera</button><button data-c="best">Saltos</button></div><div id="mpl" hidden></div><button id="rj">Race jibe</button><button id="dw" aria-label="Downwind 360">360</button><button id="sup">Superman</button><button id="pump">Pumping</button><button id="jump">Saltar</button>
+ <div id="bRace" hidden><button data-c="race">Carrera</button><button data-c="best">Saltos</button></div><div id="mpl" hidden></div><button id="bCam" aria-label="Cambiar a primera persona"><svg width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1.5 8C5 2.5 8.500 1.2 12 1.2S19 2.500 22.500 8C19 13.500 15.500 14.800 12 14.800S5 13.500 1.500 8Z"/><circle cx="12" cy="8" r="3.2" fill="currentColor"/></svg></button><button id="rj">Race jibe</button><button id="dw" aria-label="Downwind 360">360</button><button id="sup">Superman</button><button id="pump">Pumping</button><button id="jump">Saltar</button>
 </div>
 
 <section id="pause" class="scr pan" hidden><h2 id="pT">Pausa</h2><p id="pD"></p>
@@ -189,7 +190,7 @@ const clamp=(x,a=0,b=1)=>max(a,min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=
 let save={done:false,lesson:0,opt:{lvl:0,arrow:true,sea:true,wave:true,cue:true,q:'alta',sound:true}};
 try{const s=JSON.parse(localStorage.getItem('wingfoil-raulito')||localStorage.getItem('wingfoil1'));if(s)save={...save,...s,opt:{...save.opt,...s.opt}}}catch(e){}
 const store=()=>{try{localStorage.setItem('wingfoil-raulito',JSON.stringify(save))}catch(e){}};
-const O=save.opt;
+const O=save.opt;O.fs??=true;O.fn??=false;                 // primera persona: en las olas y navegando
 /* niveles: k = cuánto vuelve sola la altura, q = cuánto la mueven viento, velocidad y olas, y = sensibilidad del pulgar, l = suavidad;
    ad y ak = equilibrio en el aire (deriva y amortiguación); surf = fuerza con la que la ola te saca; pena = puntos por caída */
 const LV=[{n:'Novato',k:1.05,q:.42,y:.6,l:3.2,ad:.5,ak:.75,surf:.55,pena:0,d:'La tabla se estabiliza bastante sola y las caídas no restan puntos.'},
@@ -203,7 +204,7 @@ if(save.best&&save.best.score!=null)save.best=null;if(!Array.isArray(save.best))
 const BASE={mh:99,sf:1,wd:1,pw:1,up:1,gu:1,pu:1,sp:1,dr:1,tn:1,ea:1,st:1,pop:1};
 const WINGS=[
  {id:'brisa',n:'Brisa',z:5,d:'La de siempre. Equilibrada para cualquier día.',pw:1,up:1,gu:1,pu:1,sp:1,pat:0,c:['#ff5533','#fbeecb','#129aa8']},
- {id:'parawing',n:'Parawing',z:6,para:1,d:'Vela blanda con barra y líneas cortas, sin nada inflable. Tira mucho, pero salta 5 metros como máximo y nota más las rachas. Al coger una ola la recoges en la mano y corres más.',pw:1.12,up:.83,gu:1.2,wd:1.25,pu:.78,sp:.94,sf:.84,mh:5,pat:0,c:['#ffc72e','#17323c','#ff5533']},
+ {id:'parawing',n:'Parawing',z:6,para:1,d:'Vela blanda con barra y líneas cortas, sin nada inflable. Tira mucho, pero salta 3 metros y medio como máximo y nota más las rachas. Al coger una ola la recoges en la mano y corres más.',pw:1.12,up:.83,gu:1.2,wd:1.25,pu:.78,sp:.94,sf:.84,mh:3.5,pat:0,c:['#ffc72e','#17323c','#ff5533']},
  {id:'poniente',n:'Poniente',z:6.5,d:'Mucha potencia. Arranca antes, pero en la racha pesa y gira lento.',pw:1.2,up:.93,gu:1.12,wd:1.27,pu:.88,sp:.93,pat:1,c:['#1c6fb8','#eaf3f4','#ffc72e']},
  {id:'levante',n:'Levante',z:3.5,d:'Pequeña y nerviosa. Doma las rachas y gira rápido; con poco viento le cuesta.',pw:.84,up:1.02,gu:.68,pu:1.12,sp:1.12,pat:2,c:['#e0457b','#17323c','#fdf3dc']},
  {id:'rizo',n:'Rizo',z:4.2,d:'Para olas. Ligera al soltarla y con el mejor pumping.',pw:.93,up:.97,gu:.8,pu:1.32,sp:1.04,pat:0,c:['#19b5a5','#fdf3dc','#17323c']},
@@ -294,7 +295,7 @@ function stepSup(dt){if(S.smA&&tricksOn&&has('sup')&&S.airT>.16&&!S.smOn&&S.sm<.
  if(S.smOn){S.sm=min(1,S.sm+dt/.3);if(S.sm>=1){S.smT+=dt;S.smK+=dt}if(S.smK>.6&&!inp.sup)S.smOn=0}else S.sm=max(0,S.sm-dt/.3)}
 function stepTrick(dt){S.grab=inp.pump&&tricksOn&&S.sm<.1;if(S.grab)S.gT+=dt;inp.tap=false;const t=S.tr;if(!t)return;S.tk=inp.tuck?S.tk+dt:0;
  const left=t.tg-t.ang,k=inp.tuck||S.q.length>0||(t.tg>7&&left>.9);                       // recogido: gira más rápido
- t.rt=lerp(t.rt,(t.spin?(k?5.95:4.2):(k?6.3:4))*GX.sp,clamp(9*dt));if(S.tk>.2&&!S.q.length&&t.tg<tgM()&&left<1.1&&left>0)t.tg+=2*PI;
+ t.rt=lerp(t.rt,(t.spin?(k?7.5:5):(k?7.9:4.9))*GX.sp,clamp(9*dt));if(S.tk>.2&&!S.q.length&&t.tg<tgM()&&left<1.1&&left>0)t.tg+=2*PI;
  t.ang=min(t.tg,t.ang+t.rt*dt);if(t.spin)S.yaw=t.dir*t.ang;else S.som=t.dir*t.ang;
  if(t.ang>=t.tg&&!t.done&&!S.q.length){t.done=1;const w=.3+.16*(t.tg/(2*PI));if(t.spin){S.dr-=t.dir*w;S.dp+=(random()-.5)*.35}else{S.dp+=t.dir*w;S.dr+=(random()-.5)*.35}}      // inercia del giro: hay que pararla
  if(t.ang>=t.tg&&S.q.length){const rt=t.rt;startTrick(S.q.shift());S.tr.rt=rt}}
@@ -343,7 +344,7 @@ function step(dt){
  const drive=F*(Cl*sin(awa)-Cd*cos(awa)),side=S.side=F*(Cl*cos(awa)+Cd*sin(awa)*.4);
  const ds=inp.s-lastS;lastS=inp.s;
  if(S.air){
-  S.airT+=dt;S.va=S.airT<=dt?Va:max(S.va||0,Va);S.lift=6.1*GX.up*s*clamp((S.va/10)**2,.7,1.2)*max(.6,1-.12*S.airT);
+  S.airT+=dt;S.va=S.airT<=dt?Va:max(S.va||0,Va);S.lift=2.3*GX.up*s*clamp((S.va/10)**2,.7,1.2)*max(.6,1-.12*S.airT);
   if(!S.fromW){const q=2.3*clamp(W/(16/KN),.75,1.5)*min(1,S.airT*2.5)*dt,vx=mx-WIND.fx*q,vz=mz-WIND.fz*q;if(-(vx*WIND.fx+vz*WIND.fz)<W*.8){S.v=Math.hypot(vx,vz);S.h=S.course=atan2(vx,vz)}}      // el wing te lleva a sotavento
   S.vy+=(-9.81+S.lift)*dt;if(S.vy>0&&GXE.mh<99)S.vy=min(S.vy,sqrt(2*(9.81-.8*S.lift)*max(0,GXE.mh-S.y)));S.y+=S.vy*dt;S.peak=max(S.peak,S.y);S.v*=1-.16*dt;
   // equilibrio en el aire: la tabla deriva y hay que corregirla con el pulgar izquierdo
@@ -928,7 +929,7 @@ function fx(dt){
 }
 /* gotas que cruzan la vista: marcan la velocidad */
 const SL=70,sl=[],sg=new THREE.BufferGeometry(),sm=new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false});for(let i=0;i<SL;i++)sl.push([(random()-.5)*26,.15+random()**1.6*4.5,(random()-.5)*34]);sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(SL*6),3));const slm=new THREE.LineSegments(sg,sm);slm.frustumCulled=false;scene.add(slm);
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let bank=0;
+const pr0=V3(),FPB=[torso,belt,hipB,...shl,...ua,...fa,...elb,...hands,...th].map(o=>o.m||o),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let bank=0;
 function streaks(){const c=S.air?S.course:S.h,vx=sin(c)*S.v,vz=cos(c)*S.v,k=.032+.004*S.v,a=sg.attributes.position,W=(v,p,l)=>{const d=v-p;return p+d-l*Math.round(d/l)};sm.opacity=calm||mode!='play'||S.down>0?0:.5*clamp((S.v-4.5)/6);
  sl.forEach((q,i)=>{q[0]=W(q[0],S.x,26);q[2]=W(q[2],S.z,34);const y=S.by+q[1];a.setXYZ(i*2,q[0],y,q[2]);a.setXYZ(i*2+1,q[0]+vx*k,y,q[2]+vz*k)});a.needsUpdate=true}
 /* flechas de viento a ras de mar: derivan con él; tamaño y color según la fuerza */
@@ -942,8 +943,8 @@ function arrows(dt){am.visible=O.sea&&mode!='menu';if(!am.visible)return;const c
   aX.set(aZ.z*sg*cos(th),sin(th),-aZ.x*sg*cos(th));aY.crossVectors(aZ,aX);aM.makeBasis(aX.multiplyScalar(wd),aY,V3().copy(aZ).multiplyScalar(ln));aM.setPosition(x,sea(x,z)+.25+wd*.42*sin(th),z);am.setMatrixAt(i,aM);
   aC.copy(A0).lerp(A1,ss(.08,.4,g)).lerp(A2,ss(.45,.75,g));am.setColorAt(i,aC)});am.instanceMatrix.needsUpdate=am.instanceColor.needsUpdate=true}
 let gt=0;
-let tbK=0,ch=S.h,cd=8,cyy=3;const look=V3(),cT=V3();
-function camera(dt){const y=craft.position.y;
+let fpK=0,fph=0,tbK=0,ch=S.h,cd=8,cyy=3;const look=V3(),cT=V3();
+function camera(dt){const y=craft.position.y;if(mode!='play')fpK=0;HG.visible=head.visible=neck.m.visible=fpK<.55;{const v=fpK<.55||!S.surf;for(const o of FPB)o.visible=v}
  if(mode=='gar'){const P=cam.aspect<1,R=gt==0?3.7:gt==1?(PW?9.8:6.2):gt==3?(PW?9.2:5.6):4.6,a=gt==0?S.h+S.w*(1.15+.85*sin(T*.45)):S.h+T*(gt==3?.6:.42),h=gt==0?1.25:gt==1?(PW?2.3:1.7):gt==3?(PW?2.1:1.25):.35;cam.position.set(S.x+sin(a)*R,y+h+(gt==2?1.1:.7),S.z+cos(a)*R);look.set(S.x,y+h,S.z);cam.lookAt(look);if(P)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.27,innerWidth,innerHeight);else cam.setViewOffset(innerWidth,innerHeight,-innerWidth*.27,0,innerWidth,innerHeight);if(abs(cam.fov-50)>.5){cam.fov=50;cam.updateProjectionMatrix()}ch=S.h;return}
  if(mode=='menu'){const a=(SP.men??(BE.s>0?-.5:.5))+.25*sin(T*.08),P=cam.aspect<1;cam.position.set(S.x+sin(a)*(P?9:7),y+1.9,S.z+cos(a)*(P?9:7));look.set(S.x,y+1.25,S.z);cam.lookAt(look);if(!P)cam.setViewOffset(innerWidth,innerHeight,-innerWidth*.27,0,innerWidth,innerHeight);else cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.18,innerWidth,innerHeight);ch=S.h;return}
  if(cam.view&&cam.view.enabled)cam.clearViewOffset();
@@ -951,8 +952,10 @@ function camera(dt){const y=craft.position.y;
  cam.position.set(S.x-sin(ch)*cd,max(cyy+2.75-.75*vk-.55*camK,sea(S.x-sin(ch)*cd,S.z-cos(ch)*cd)+(SP.nz?1.9:1)),S.z-cos(ch)*cd);if(!calm&&!S.air&&S.down<=0){const q=vk*vk*.022+(S.r<.08?.02*vk:0);cam.position.x+=sin(T*41)*q;cam.position.y+=sin(T*53+1)*q}
  look.set(S.x+sin(ch)*7,cyy+1.45+(S.air?S.y*.2:0),S.z+cos(ch)*7);
  tbK=lerp(tbK,S.surf&&S.cv?1:0,clamp((S.cv?3.4:2.2)*dt));if(tbK>.004){const px=-SD[1]*SP.peel,pz=SD[0]*SP.peel,D=8.2,x=S.x-px*D,z=S.z-pz*D;cT.set(x,max(sea(x,z)+1.5,cyy+1.35),z);cam.position.lerp(cT,tbK);look.lerp(cT.set(S.x+px*9,cyy+1.7,S.z+pz*9),tbK)}      // dentro del tubo la cámara mira a la salida
- cam.lookAt(look);if(!calm)cam.rotateZ(-bank);
- const f=(cam.aspect<1?68:54)+24*vk;if(abs(cam.fov-f)>.2){cam.fov=lerp(cam.fov,f,clamp(5*dt));cam.updateProjectionMatrix()}}
+ /* primera persona: la cámara va en los ojos; en el aire y al caer vuelve atrás para que veas el truco */
+ {const on=(S.surf?O.fs:O.fn)&&!S.air&&S.down<=0;if(fpK<.02)fph=S.h;fph=wrap(fph+wrap(S.h-fph)*clamp(7*dt));fpK=calm?(on?1:0):clamp(fpK+(on?2.6:-3.4)*dt);if(fpK>0){const k=ss(0,1,fpK),a=fph+(S.surf?.3*clamp(wrap(S.h-WDIR)/.5,-1,1):0),sx=sin(a),sz=cos(a);HG.getWorldPosition(cT);{const b=S.surf?-.72:.16;cT.x+=sx*b;cT.z+=sz*b}cT.y=max(cT.y+.07,sea(cT.x,cT.z)+.5);cam.position.lerp(cT,k);look.lerp(pr0.set(cT.x+sx*8,cT.y-(S.surf?2.3:.8)+S.pitch*3,cT.z+sz*8),k)}}
+ cam.lookAt(look);if(!calm)cam.rotateZ(-lerp(bank,S.roll*.42,fpK));
+ const f=lerp((cam.aspect<1?68:54)+24*vk,cam.aspect<1?88:76+6*vk,fpK);if(abs(cam.fov-f)>.2){cam.fov=lerp(cam.fov,f,clamp(5*dt));cam.updateProjectionMatrix()}}
 
 /* ───────── Sonido ───────── */
 let AC,wn,wf,hum;function audio(){if(AC||!O.sound)return;try{AC=new(window.AudioContext||webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.04*(random()*2-1))/1.02;d[i]=l*5}const s=AC.createBufferSource();s.buffer=b;s.loop=true;wf=AC.createBiquadFilter();wf.type='bandpass';wf.Q.value=.6;wn=AC.createGain();wn.gain.value=0;s.connect(wf).connect(wn).connect(AC.destination);s.start();AC.nb=b;const o=AC.createOscillator();o.type='triangle';hum=AC.createGain();hum.gain.value=0;o.connect(hum).connect(AC.destination);o.start();AC.o=o}catch(e){AC=null}}
@@ -1007,7 +1010,7 @@ const B={},fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),S
 function newRound(){Object.assign(B,{t:120,score:0,pts:0,chain:[],set:new Set(),used:{},idle:0,top:0,topN:'',one:0,oneN:'',log:[],over:0,falls:0,fine:0,lost:0})}newRound();
 const mult=()=>min(10,max(1,B.set.size));
 const FLIP=[0,1000,2600,5000],VEZ=['','','Doble ','Triple '],cap=x=>x[0].toUpperCase()+x.slice(1),nameOf=q=>q.spin?`${360*q.n} ${q.side}`:q.n>1?VEZ[q.n]+q.side:cap(q.side);
-function trickOf(e){const q=e[4]||{list:[]},L=q.list||[],h=clamp(.75+(e[3]-1.5)*.17,.6,2),c={perfecto:1.25,limpio:1,justo:.5}[e[4]?.g]??0;let name,base;
+function trickOf(e){const q=e[4]||{list:[]},L=q.list||[],h=clamp(.75+(e[3]-1.2)*.34,.6,2),c={perfecto:1.25,limpio:1,justo:.5}[e[4]?.g]??0;let name,base;
  if(L.length){name=L.map(nameOf).join(' + ');base=L.reduce((a,b)=>a+(b.spin?SPIN:FLIP)[b.n],0)*(1+.3*(L.length-1))}       // enlazar en el mismo salto suma un 30 %
  else if(q.sup){name='Superman';base=0}
  else if(e[3]<1.1&&!q.grab)return null;else{name=q.grab?'Salto':'Salto recto';base=200}
@@ -1070,8 +1073,8 @@ function heatHud(){const t=max(0,R2.t);$('bC').textContent=`${Math.floor(t/60)}:
 let act=null,evt=null,gsp='tarifa',chN=0,gyN=0,vT=0;const ORD=['tarifa','fuerte','preta','oneeye','nazare'],TRN={dw:'Downwind 360',sup:'Superman',doble:'Dobles: 720 y doble mortal',triple:'Triples: 1080 y triple mortal'};
 /* k = tipo; v = marca; f = condición al caer de un salto; e = encargo o rescate con tiempo t */
 const nT=I=>(I.list||[]).reduce((a,q)=>a+q.n,0),MIS={
- tarifa:[{id:'t1',n:'A por altura',d:'Salta 6 metros y cae bien.',k:'salto',v:6},{id:'t2',n:'Primer giro',d:'Clava un 360 en el aire.',k:'truco',f:I=>I.list.some(q=>q.spin)},{id:'t3',n:'Kiter en apuros',d:'Recoge a un kiter caído y llévalo hasta la boya.',k:'enc',t:110,q:'kiter'},{id:'t4',n:'A fondo',d:'Mantén 18 nudos durante 3 segundos.',k:'vel',v:18},{id:'t5',n:'Primera ola',d:'Aguanta 10 segundos surfeando una ola.',k:'ola',v:10},{id:'t6',n:'Sin mojarse',d:'Encadena 3 trasluchadas o viradas sin tocar el agua.',k:'gy',v:3}],
- fuerte:[{id:'f1',n:'Más arriba',d:'Salta 8 metros y cae bien.',k:'salto',v:8},{id:'f2',n:'De espaldas',d:'Clava un backflip.',k:'truco',f:I=>I.list.some(q=>q.side=='backflip')},{id:'f3',n:'Todo seguido',d:'Haz 3 trucos sin tocar el agua.',k:'ch',v:3},{id:'f4',n:'Pieza urgente',d:'Recoge un foil en la boya y llévalo a tiempo. Si te caes, lo pierdes.',k:'enc',t:95,q:'caja'},{id:'f5',n:'Vuelta redonda',d:'Haz el Downwind 360 entero volando.',k:'dw'},{id:'f6',n:'Con la mano',d:'Agarra la tabla en un salto con giro o mortal.',k:'truco',f:I=>I.grab&&I.list.length}],
+ tarifa:[{id:'t1',n:'A por altura',d:'Salta 4 metros y cae bien.',k:'salto',v:4},{id:'t2',n:'Primer giro',d:'Clava un 360 en el aire.',k:'truco',f:I=>I.list.some(q=>q.spin)},{id:'t3',n:'Kiter en apuros',d:'Recoge a un kiter caído y llévalo hasta la boya.',k:'enc',t:110,q:'kiter'},{id:'t4',n:'A fondo',d:'Mantén 18 nudos durante 3 segundos.',k:'vel',v:18},{id:'t5',n:'Primera ola',d:'Aguanta 10 segundos surfeando una ola.',k:'ola',v:10},{id:'t6',n:'Sin mojarse',d:'Encadena 3 trasluchadas o viradas sin tocar el agua.',k:'gy',v:3}],
+ fuerte:[{id:'f1',n:'Más arriba',d:'Salta 5 metros y cae bien.',k:'salto',v:5},{id:'f2',n:'De espaldas',d:'Clava un backflip.',k:'truco',f:I=>I.list.some(q=>q.side=='backflip')},{id:'f3',n:'Todo seguido',d:'Haz 3 trucos sin tocar el agua.',k:'ch',v:3},{id:'f4',n:'Pieza urgente',d:'Recoge un foil en la boya y llévalo a tiempo. Si te caes, lo pierdes.',k:'enc',t:95,q:'caja'},{id:'f5',n:'Vuelta redonda',d:'Haz el Downwind 360 entero volando.',k:'dw'},{id:'f6',n:'Con la mano',d:'Agarra la tabla en un salto con giro o mortal.',k:'truco',f:I=>I.grab&&I.list.length}],
  preta:[{id:'p1',n:'Ola larga',d:'Aguanta 20 segundos en una ola.',k:'ola',v:20},{id:'p2',n:'Ida y vuelta',d:'Haz 2 cutbacks en la misma ola.',k:'cut',v:2},{id:'p3',n:'Surfista sin tabla',d:'Recoge a un surfista y llévalo hasta la boya.',k:'enc',t:120,q:'surfista'},{id:'p4',n:'Buena nota',d:'Saca un 4,5 en una ola sin caerte.',k:'nota',v:4.5},{id:'p5',n:'Despegue',d:'Salta desde una ola y cae bien.',k:'aereo'},{id:'p6',n:'Superhéroe',d:'Clava un Superman.',k:'truco',f:I=>I.sup>.3}],
  oneeye:[{id:'o1',n:'Los jueces miran',d:'Saca un 5 en una ola sin caerte.',k:'nota',v:5},{id:'o2',n:'Vuelta a la ola',d:'Salta desde la ola, cae en ella y sigue surfeando.',k:'back'},{id:'o3',n:'Correo del arrecife',d:'Recoge un paquete y entrégalo a tiempo. Si te caes, lo pierdes.',k:'enc',t:95,q:'caja'},{id:'o4',n:'Dos vueltas',d:'Clava un 720 o un doble mortal.',k:'truco',f:I=>I.list.some(q=>q.n>1)},{id:'o5',n:'Repertorio',d:'Haz 3 maniobras distintas en la misma ola.',k:'var',v:3},{id:'o6',n:'Atrapado dentro',d:'Rescata a un surfista y llévalo hasta la boya.',k:'enc',t:110,q:'surfista'}],
  nazare:[{id:'n1',n:'Dentro del tubo',d:'Aguanta 4 segundos en un tubo.',k:'tubo',v:4},{id:'n2',n:'La gigante',d:'Surfea 15 segundos una ola de 30 metros.',k:'alta',v:30},{id:'n3',n:'Rescate en Nazaré',d:'Recoge a un surfista mar adentro y llévalo hasta la boya.',k:'enc',t:130,q:'surfista'},{id:'n4',n:'Nota de campeón',d:'Saca un 7 en una ola sin caerte.',k:'nota',v:7},{id:'n5',n:'Salto al vacío',d:'Salta desde la ola gigante y cae bien.',k:'aereo'},{id:'n6',n:'Dos en uno',d:'Enlaza dos trucos distintos en el mismo salto.',k:'truco',f:I=>I.list.length+(I.sup>.3?1:0)>1}]};
@@ -1198,11 +1201,12 @@ addEventListener('pointermove',e=>{if(lp&&e.pointerId==lp.id){const q=x=>abs(x)<
 const up=e=>{if(lp&&e.pointerId==lp.id){lp=null;inp.x=inp.y=0}if(rp&&e.pointerId==rp.id){rp=null;inp.tuck=false}};addEventListener('pointerup',up);addEventListener('pointercancel',up);
 let jp=null;$('jump').addEventListener('pointermove',e=>{if(jp&&inp.jump&&tricksOn)inp.pre=dirOf(e.clientX-jp.x,e.clientY-jp.y,24)});
 $('jump').addEventListener('pointerdown',e=>{if(S.air){if(!rp)rp={id:e.pointerId,y:e.clientY,x0:e.clientX,y0:e.clientY,x:e.clientX};if(S.tr)inp.tuck=true;return}inp.pre='';jp={x:e.clientX,y:e.clientY};inp.jump=true;try{$('jump').setPointerCapture(e.pointerId)}catch(x){}});for(const n of['pointerup','pointercancel'])$('jump').addEventListener(n,()=>inp.jump=false);
+const fpT=()=>{const k=S.surf?'fs':'fn';O[k]=!O[k];store()};$('bCam').onclick=fpT;
 $('dw').addEventListener('pointerdown',()=>{inp.dw=true});$('rj').addEventListener('pointerdown',()=>{inp.rj=true});
 const supDn=()=>{inp.sup=true;S.smA=S.air||!S.smA},supUp=()=>{inp.sup=false};$('sup').addEventListener('pointerdown',e=>{supDn();try{$('sup').setPointerCapture(e.pointerId)}catch(x){}});for(const n of['pointerup','pointercancel'])$('sup').addEventListener(n,supUp);
 $('pump').addEventListener('pointerdown',e=>{inp.tap=inp.pump=true;try{$('pump').setPointerCapture(e.pointerId)}catch(x){}});for(const n of['pointerup','pointercancel'])$('pump').addEventListener(n,()=>inp.pump=false);
 addEventListener('contextmenu',e=>e.preventDefault());
-const key={};addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName))return;if(mode=='play'){if(e.code=='Escape'){show('pause');return}if(/Space|Arrow/.test(e.code))e.preventDefault();if(e.code=='Space')inp.jump=true;if(S.air&&!e.repeat&&/^Arrow/.test(e.code))startTrick({ArrowLeft:'L',ArrowRight:'R',ArrowDown:'B',ArrowUp:'F'}[e.code]);if(e.code=='KeyE'&&!e.repeat)inp.tap=inp.pump=true;if(e.code=='KeyQ'&&!e.repeat&&tricksOn)supDn();if(e.code=='KeyR'&&!e.repeat&&tricksOn)inp.dw=true;if(e.code=='KeyT'&&!e.repeat&&tricksOn)inp.rj=true}key[e.code]=1});
+const key={};addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName))return;if(mode=='play'){if(e.code=='Escape'){show('pause');return}if(/Space|Arrow/.test(e.code))e.preventDefault();if(e.code=='Space')inp.jump=true;if(S.air&&!e.repeat&&/^Arrow/.test(e.code))startTrick({ArrowLeft:'L',ArrowRight:'R',ArrowDown:'B',ArrowUp:'F'}[e.code]);if(e.code=='KeyC'&&!e.repeat)fpT();if(e.code=='KeyE'&&!e.repeat)inp.tap=inp.pump=true;if(e.code=='KeyQ'&&!e.repeat&&tricksOn)supDn();if(e.code=='KeyR'&&!e.repeat&&tricksOn)inp.dw=true;if(e.code=='KeyT'&&!e.repeat&&tricksOn)inp.rj=true}key[e.code]=1});
 addEventListener('keyup',e=>{key[e.code]=0;if(e.code=='Space')inp.jump=false;if(e.code=='KeyE')inp.pump=false;if(e.code=='KeyQ')supUp()});addEventListener('blur',()=>{for(const k in key)key[k]=0;inp.jump=inp.pump=inp.sup=false});
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('keys').hidden=false;
 function keysIn(dt){if(S.air){const d=key.ArrowLeft?'L':key.ArrowRight?'R':key.ArrowDown?'B':key.ArrowUp?'F':'';if(d&&!S.tr&&S.airT<.1)startTrick(d);if(!rp)inp.tuck=!!(d&&S.tr)}if(lp)return;const x=(key.KeyD||0)-(key.KeyA||0),y=(key.KeyS||0)-(key.KeyW||0);inp.x+=(x-inp.x)*clamp(8*dt);inp.y+=(y-inp.y)*clamp(8*dt);if(abs(inp.x)<.01)inp.x=0;if(abs(inp.y)<.01)inp.y=0;if(!S.air&&!S.loading)inp.s=clamp(inp.s+((key.ArrowUp||0)-(key.ArrowDown||0))*1.5*dt)}
@@ -1223,7 +1227,7 @@ function mpCard(t){let o={};try{o=JSON.parse(t)||{}}catch(e){}const l=o.l||{},g=
 function mpFreeze(){craft.updateMatrixWorld(true);const inv=craft.matrixWorld.clone().invert(),q=new THREE.Group(),out=new THREE.Group(),put=(m,o)=>{m.matrixAutoUpdate=false;m.matrix.multiplyMatrices(inv,o.matrixWorld);return m};craft.traverseVisible(o=>{if(o.isLineSegments){const l=put(new THREE.LineSegments(o.geometry.clone(),o.material.clone()),o);l.frustumCulled=false;out.add(l);return}if(!o.isMesh)return;const M=o.material.map;
   if(M&&M.image){const c=document.createElement('canvas');c.width=M.image.width/2;c.height=M.image.height/2;c.getContext('2d').drawImage(M.image,0,0,c.width,c.height);const t=new THREE.CanvasTexture(c);t.colorSpace=M.colorSpace;t.flipY=M.flipY;const m=put(new THREE.Mesh(o.geometry.clone(),o.material.clone()),o);m.material.map=t;if(m.material.emissiveMap)m.material.emissiveMap=t;m.frustumCulled=false;out.add(m)}else q.add(put(new THREE.Mesh(o.geometry,o.material),o))});out.add(bake(q,null,true));return out}
 /* viste al personaje con otro aspecto, lo congela en las dos amuras y lo deja como estaba */
-function mpPair(c){const sv={...S},s0=inp.s,k={look:save.look,gear:save.gear,dsn:save.dsn},kn=WIND.kn;prv=null;try{save.look=c.look;save.gear=c.gear;save.dsn=c.dsn;equip();inp.s=.75;return[1,-1].map(w=>{Object.assign(S,{x:0,z:0,h:0,by:0,y:0,r:0,air:false,down:0,roll:0,pitch:0,yaw:0,som:0,surf:0,dw:null,rj:null,sm:0,grab:false,w,rel:w*1.5,awa:1.05,side:300,crouch:.25,pa:0});for(let i=0;i<40;i++)pose(.1);craft.position.set(0,0,0);craft.rotation.set(0,0,0);tilt.rotation.set(0,0,0);tilt.position.set(0,0,0);return mpFreeze()})}
+function mpPair(c){const sv={...S},s0=inp.s,k={look:save.look,gear:save.gear,dsn:save.dsn},kn=WIND.kn;prv=null;HG.visible=head.visible=neck.m.visible=true;for(const o of FPB)o.visible=true;try{save.look=c.look;save.gear=c.gear;save.dsn=c.dsn;equip();inp.s=.75;return[1,-1].map(w=>{Object.assign(S,{x:0,z:0,h:0,by:0,y:0,r:0,air:false,down:0,roll:0,pitch:0,yaw:0,som:0,surf:0,dw:null,rj:null,sm:0,grab:false,w,rel:w*1.5,awa:1.05,side:300,crouch:.25,pa:0});for(let i=0;i<40;i++)pose(.1);craft.position.set(0,0,0);craft.rotation.set(0,0,0);tilt.rotation.set(0,0,0);tilt.position.set(0,0,0);return mpFreeze()})}
  finally{Object.assign(save,k);Object.assign(S,sv);inp.s=s0;equip();setKn(kn);wy=0;wz=.7}}
 const mpNew4=i=>{const g=new THREE.Group();g.visible=false;scene.add(g);return{i,g,see:false,here:false,name:'Rider',card:'',x:0,z:0,h:0,c:0,v:0,y:0,k:1,pt:0,st:null,at:0,fr:1}},trash=g=>{g.traverse(m=>{if(m.material){m.material.map?.dispose();m.material.dispose();m.geometry?.dispose?.()}})};
 function mpBuild(P,c){trash(P.g);P.g.clear();[P.A,P.B]=mpPair(c);P.in=new THREE.Group();P.in.add(P.A,P.B);P.g.add(P.in);const v=document.createElement('canvas');v.width=512;v.height=96;const q=v.getContext('2d');q.font='600 58px Kanit,"Trebuchet MS",sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineWidth=12;q.lineJoin='round';q.strokeStyle='rgba(4,58,72,.75)';q.strokeText(c.n,256,48);q.fillStyle='#ffe2a0';q.fillText(c.n,256,48);const t=new THREE.CanvasTexture(v);t.colorSpace=THREE.SRGBColorSpace;const L=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,sizeAttenuation:false,fog:false}));L.scale.set(.3,.056,1);L.position.y=4.1;L.renderOrder=9;P.g.add(L);P.name=c.n}
@@ -1255,7 +1259,7 @@ function mpTick(dt){$('bRace').hidden=!(play=='free'&&mpHere().length);if(S.air)
  const on=play!='free'&&MP.L.length;$('mpl').hidden=!on;if(on&&(MP.ht=(MP.ht||0)-dt)<=0){MP.ht=.4;const R=play=='race',l=MP.L.filter(i=>i==MP.id||MP.P[i]?.here||MP.R[i]).map(i=>{const P=MP.P[i],f=MP.R[i];return i==MP.id?[me4(),R?RC.k>5?-1e4+RC.fin:RC.me??1e4:B.score,1]:[P.name,R?f&&f[0]<999?-1e4+f[0]:RC.M?rDist(P.k,P.x,P.z):1e4:f?f[0]:P.pt,0]}).sort((a,b)=>R?a[1]-b[1]:b[1]-a[1]);
   $('mpl').innerHTML=l.map(([n,v,y],i)=>`<span class="${y?'yo':''}"><em>${i+1}.º ${n}</em>${R?'':`<b>${fmt(v)}</b>`}</span>`).join('')}}
 function mpMove(P,dt){const q=P.st;P.see=!!q&&P.here&&performance.now()-P.at<4000;P.g.visible=P.see;if(!P.see){P.fr=1;return}
- const age=clamp((MP.now()-q.t)/1000,0,.6),x=q.x+sin(q.c)*q.v*age,z=q.z+cos(q.c)*q.v*age,j=P.fr||Math.hypot(x-P.x,z-P.z)>25,k=j?1:clamp(7*dt),y=q.air?max(0,q.y+q.vy*age-4.9*age*age):q.y;P.fr=0;
+ const age=clamp((MP.now()-q.t)/1000,0,.6),x=q.x+sin(q.c)*q.v*age,z=q.z+cos(q.c)*q.v*age,j=P.fr||Math.hypot(x-P.x,z-P.z)>25,k=j?1:clamp(7*dt),y=q.air?max(0,q.y+q.vy*age-3.7*age*age):q.y;P.fr=0;
  P.x+=sin(q.c)*q.v*dt;P.z+=cos(q.c)*q.v*dt;P.x=lerp(P.x,x,k);P.z=lerp(P.z,z,k);P.y=lerp(P.y,y,j?1:clamp(12*dt));P.v=q.v;P.c=q.c;P.h=wrap(P.h+wrap(q.h-P.h)*(j?1:clamp(9*dt)));P.fl=lerp(P.fl||0,q.down,clamp(6*dt));
  const ang=(a,b)=>j||abs(b-a)>5?b:lerp(a||0,b,clamp(14*dt));P.yw=ang(P.yw,q.yaw);P.sm=ang(P.sm,q.som);P.rl=lerp(P.rl||0,q.roll,clamp(8*dt));
  P.A.visible=q.w>=0;P.B.visible=q.w<0;P.g.position.set(P.x,sea(P.x,P.z)+P.y+(q.air?0:max(0,.14-P.y))-P.fl*.6,P.z);P.in.rotation.set(-P.sm,P.h+P.yw,P.rl*(q.air?1:.9)+(q.w>=0?1:-1)*P.fl*1.25,'YXZ');P.in.position.set(0,0,0);if(abs(P.sm)>.001){const v=V3(0,.95,0).applyEuler(P.in.rotation);P.in.position.set(-v.x,.95-v.y,-v.z)}
@@ -1310,7 +1314,7 @@ function hud(){cashHud();const s=S.v*KN;$('kn').textContent=Math.round(s);const 
  {const k=Math.round(WIND.kn*windF(S.g));$('wk').textContent=k+' nudos';$('wk').style.color=S.g>.5?'#ffb09e':S.g>.2?'#ffd88a':'#fff'}
  knob.style.transform=`translate(${inp.x*34}px,${inp.y*34}px)`;$('wing').lastElementChild.style.height=`calc((100% - 6px)*${max(.12,inp.s)})`;$('wing').className=S.side>430*max(1,WIND.kn/18)?'hot':'';
  $('alt').lastElementChild.style.bottom=`calc(${clamp(S.surf?(S.wu<0?1:1-S.wu/9.5):S.air?1:S.r/.95)*100}% - 3px)`;{const f=S.fly&&!S.air&&!S.surf&&S.down<=0,c=S.surf?'ola':!f?'':S.r>S.lim-.2?'hi':S.r<.24&&S.land<=0?'lo':'';if(c=='hi'&&$('alt').className!='hi')sfx(3400,.22,.12);$('alt').className=c;$('altN').textContent={ola:'ola',hi:'¡Baja!',lo:'¡Sube!'}[c]||'foil'}
- $('rj').hidden=!tricksOn;$('rj').className=S.rj?'on':canRj()?'':'no';$('dw').hidden=!tricksOn||!has('dw');$('dw').className=S.dw?'on':canDw()?'':'no';$('sup').hidden=!tricksOn||!has('sup');$('sup').className=S.smA||S.smOn?'on':'';$('sup').textContent=S.smOn?(S.smT>.45?(inp.sup?'¡Suelta!':'Recoge'):'¡Vuela!'):S.smA&&!S.air?'Ahora salta':'Superman';
+ $('bCam').className=(S.surf?O.fs:O.fn)?'on':'';$('rj').hidden=!tricksOn;$('rj').className=S.rj?'on':canRj()?'':'no';$('dw').hidden=!tricksOn||!has('dw');$('dw').className=S.dw?'on':canDw()?'':'no';$('sup').hidden=!tricksOn||!has('sup');$('sup').className=S.smA||S.smOn?'on':'';$('sup').textContent=S.smOn?(S.smT>.45?(inp.sup?'¡Suelta!':'Recoge'):'¡Vuela!'):S.smA&&!S.air?'Ahora salta':'Superman';
  $('pump').className=S.pt<.13?'hit':S.ola?'ola':'';$('pump').textContent=S.ola?'¡Ola!':'Pumping';const j=$('jump');j.className=O.cue&&S.r>.15&&!S.air&&S.v>5.6&&(S.g>.3||S.load>=1)?'now':'';{const L=$('lvl');L.hidden=!S.air;if(S.air){const a=clamp(S.tx/.62,-1.15,1.15),b=clamp(S.pitch/.62,-1.15,1.15),m=max(1,Math.hypot(a,b)/1.1);L.firstElementChild.style.transform=`translate(${a/m*40}px,${b/m*40}px)`}}
  {const g=S.air||S.loading;$('pump').textContent=S.air&&tricksOn?'Agarre':$('pump').textContent;if(play=='best')bestHud();else if(play=='olas')heatHud()}
  j.textContent=S.air&&tricksOn?(S.tr?(S.tr.ang<S.tr.tg?(S.q.length?'Enlaza':S.tr.tg<tgM()?`Mantén: ${S.tr.spin?Math.round(S.tr.tg/(2*PI)+1)*360:S.tr.tg>7?'triple':'doble'}`:'Girando'):'Otro giro'):S.airT<.8?'Desliza':'Cae recto'):S.loading&&inp.pre?({L:'Giro izq.',R:'Giro dcha.',B:'Backflip',F:'Frontflip'})[inp.pre]:S.hold>.9?'¡Tarde!':S.load>=1?'¡Suelta!':S.loading?'Cargando':j.className?'¡Ahora!':'Saltar';

@@ -1,7 +1,11 @@
 /* guarda el juego para abrirlo sin internet; con conexión, busca antes la versión nueva */
-const C='wingfoil-a2698d2c',F=['./','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png','fb.js'];
-addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
+const C='wingfoil-b27bb3ec',F=['./','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png','fb.js','p/dfa0c88acf.txt','p/3109d71621.txt','p/861ae920de.txt','p/0bf91ad318.txt'];
+addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>fuera().catch(()=>{})))});
+const fuera=async()=>{const c=await caches.open('fuera'),L='https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,600;1,800&display=swap';if(!await c.match('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'))await c.add('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js');if(!await c.match(L)){const q=await fetch(L),t=await q.clone().text();await c.addAll(t.match(/https:[^)]+/g)||[]);await c.put(L,q)}};
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('wingfoil-')&&x!=C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
-addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET'||new URL(r.url).origin!=location.origin)return;
+addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET')return;const o=new URL(r.url);
+ if(/^(fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net)$/.test(o.hostname)){e.respondWith(caches.match(r,{ignoreVary:true}).then(g=>g||fetch(r).then(q=>{if(q.ok){const d=q.clone();e.waitUntil(caches.open('fuera').then(c=>c.put(r,d)))}return q})));return}
+ if(o.origin!=location.origin)return;
+ if(r.url.includes('/p/')){e.respondWith(caches.match(r).then(g=>g||fetch(r)));return}
  const k=r.mode=='navigate'?'./':r,red=fetch(r).then(q=>{if(q.ok){const d=q.clone();e.waitUntil(caches.open(C).then(c=>c.put(k,d)))}return q});
  e.respondWith(caches.match(k).then(g=>g?Promise.race([red,new Promise(f=>setTimeout(()=>f(g),2500))]).catch(()=>g):red))});

@@ -1,5 +1,5 @@
 /* guarda el juego para abrirlo sin internet; con conexión, busca antes la versión nueva */
-const C='wingfoil-b2652135',F=['./','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png','fb.js','p/6255bd7514.txt','p/31b11ac3df.txt','p/6c806ebf82.txt','p/f12f75fa41.txt'];
+const C='wingfoil-c17d6ed4',F=['./','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png','fb.js','p/80fa6dae5d.txt','p/e1f9f716a4.txt','p/b5ae151cfa.txt','p/04b5386283.txt','p/24c8defeb2.txt'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>fuera().catch(()=>{})))});
 const fuera=async()=>{const c=await caches.open('fuera'),L='https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,600;1,800&display=swap';if(!await c.match('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'))await c.add('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js');if(!await c.match(L)){const q=await fetch(L),t=await q.clone().text();await c.addAll(t.match(/https:[^)]+/g)||[]);await c.put(L,q)}};
 let vieja=false; // las tres primeras versiones no sabían recargarse solas

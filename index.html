@@ -30,6 +30,22 @@ button:disabled{opacity:.62;cursor:default}
 @media(max-width:860px) and (min-aspect-ratio:1/1){#mL{width:59vw}#mds button:not(.big){padding:8px 10px}#mds button:not(.big) b{font-size:15.5px}#mds button:not(.big) small{font-size:13px}#cnd button{padding:8px 12px}#mds .big{min-height:66px}#mds button{min-height:58px}}
 .seg{flex-wrap:wrap}@media(max-width:560px){.seg button{padding:8px 11px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.cv{display:inline-block;width:20px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px;box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+/* inicio 3.0: letra más pequeña, un solo color de acento y todo alineado a una columna */
+#mL{width:min(440px,50vw);gap:clamp(8px,2.6vh,14px)}
+#menu h1{font-size:clamp(34px,min(5.6vw,12.5vh),60px)}#menu h1 small{font-size:11.5px;color:#a9cdd2}
+#intro{font-size:14px}
+#mL #cnd{flex-wrap:nowrap;gap:0;background:rgba(3,44,56,.55);border-radius:10px}#mL #cnd button{min-height:44px;padding:6px 10px;font-size:13.5px;background:none;border-radius:10px;gap:6px}#cnd button{position:relative}#cnd button+button::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:1px;background:rgba(255,255,255,.2)}#cnd b{font-weight:500}#cnd .ch{width:10px;opacity:.8}#mL #cnd [aria-expanded=true]{background:rgba(3,44,56,.9)}
+#mds{gap:6px}#mds button{flex:1 1 0;min-height:52px;padding:7px 11px;gap:3px;background:rgba(3,44,56,.72);color:#fff;border-radius:10px}#mds b{font-size:14px}#mds small{font-size:12px;color:#b3d3d8}
+#mds .big{min-height:56px;padding:8px 14px;background:var(--coral)}#mds .big b{font-size:20px}#mds .big small{font-size:13px;color:#fff}
+#menu .ico{width:44px;height:44px;min-height:44px;border-radius:10px}#menu .ico svg{width:21px;height:21px}
+#bGar{bottom:auto;top:var(--t);right:calc(var(--r) + 52px);min-height:44px;padding:8px 14px 8px 11px;gap:7px;font-size:14px;border-radius:10px;background:rgba(3,44,56,.62)}#bGar svg{width:17px;height:17px}
+#popB button{min-height:44px;padding:6px 12px}#popB b{font-size:14.5px}#popB small{font-size:12.5px}
+@media(max-width:860px) and (min-aspect-ratio:1/1){#mL{width:min(425px,55vw)}#mds button:not(.big){padding:7px 9px}#mds button:not(.big) b{font-size:13.5px}#mds button:not(.big) small{font-size:12px}#mL #cnd button{padding:6px 8px;font-size:13px;gap:5px}#mds .big{min-height:54px}#mds button{min-height:50px}}
+@media(max-width:740px) and (min-aspect-ratio:1/1){#mds button:not(.big){flex:1 1 auto}}
+@media(max-aspect-ratio:1/1){#menu #bGar{min-height:44px;right:calc(var(--r) + 52px)}#mL{width:auto}#mL #cnd button{padding:6px 7px;font-size:13px;gap:4px}#mds button:not(.big){flex:1 1 40%}}
+@media(min-width:1100px) and (min-height:640px){#mL{width:480px}#mL #cnd button{font-size:14px}#mds b{font-size:15.5px}#mds small{font-size:13px}#mds .big b{font-size:23px}}
 </style></head><body>
 <canvas id="c" aria-label="Playa de Tarifa en 3D"></canvas>
 
@@ -54,7 +70,7 @@ h1 span{display:block;font-size:.52em;line-height:1.15;color:#fff}
 </style>
 <section id="menu" class="scr">
  <div id="mL">
-  <h1>WingFoil <span>The Game <small>raulito 2.9</small></span></h1>
+  <h1>WingFoil <span>The Game <small>raulito 3.1</small></span></h1>
   <p id="intro">Aprende a volar sobre el agua en seis lecciones cortas. Después se abre el resto.</p>
   <div id="cnd" hidden><button id="cS" data-c="s" aria-haspopup="true" aria-expanded="false"><b></b><svg class="ch" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="cL" data-c="l" aria-haspopup="true" aria-expanded="false"><b></b><svg class="ch" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="cK" data-c="k" aria-haspopup="true" aria-expanded="false"><b></b><svg class="ch" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="cH" data-c="h" aria-haspopup="true" aria-expanded="false"><b></b><svg class="ch" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div id="mds"><button id="bGira" class="big" hidden><b>La gira</b><small></small></button><button id="bTut" class="big" disabled><b>Cargando la playa…</b><small></small></button>
@@ -193,7 +209,7 @@ h1 span{display:block;font-size:.52em;line-height:1.15;color:#fff}
  <div class="row"><button id="dBest" class="go">Ver la gira</button><button id="dFree">Navegar libre</button><button id="dMenu">Menú</button></div></section>
 
 
-<div id="carga" style="position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#04465a;color:#fff;font:600 20px system-ui,sans-serif">Cargando…</div><script>{const LETRA='https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,600;1,800&display=swap',PESOS=['500','600','italic 800'],P=["p/9a92549a08.txt", "p/4b81a024da.txt", "p/b92f48d1d3.txt", "p/9c92d32c2f.txt", "p/63a543ab6e.txt"],c=document.getElementById('carga'),espera=f=>new Promise(r=>setTimeout(r,f)),
+<div id="carga" style="position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#04465a;color:#fff;font:600 20px system-ui,sans-serif">Cargando…</div><script>{const LETRA='https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,600;1,800&display=swap',PESOS=['500','600','italic 800'],P=["p/6f4600795a.txt", "p/deb9839ab2.txt", "p/93b2712f9c.txt", "p/bcd11ef34b.txt", "p/9073bb19c5.txt"],c=document.getElementById('carga'),espera=f=>new Promise(r=>setTimeout(r,f)),
 uno=(u,n)=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.text()}).catch(e=>{if(n)return espera(800).then(()=>uno(u,n-1));throw e}),
 tres=n=>new Promise((f,x)=>{const e=document.createElement('script');e.crossOrigin='anonymous';e.integrity='sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O';e.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';e.onload=f;e.onerror=()=>{e.remove();n?espera(800).then(()=>tres(n-1)).then(f,x):x()};document.head.append(e)}),
 letra=new Promise(f=>{const l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='anonymous';l.href=LETRA;l.onload=()=>Promise.all(PESOS.map(p=>document.fonts.load(p+' 20px Kanit','Aáñ0'))).then(f,f);l.onerror=f;document.head.append(l);setTimeout(f,4000)});
